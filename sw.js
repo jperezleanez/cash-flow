@@ -9,6 +9,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.searchParams.has('fresco')) return;   // la app pregunta por la versión que hay en internet: eso va directo, sin pasar por lo guardado
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const guardado = await c.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' ? await c.match('index.html') : undefined);

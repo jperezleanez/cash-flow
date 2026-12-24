@@ -200,7 +200,34 @@ button.sh:active{opacity:.6}
 .ren.tot > .n.m{font-size:23px}.ren.tot > .n.l{font-size:20px}
 .pill{flex:none;height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--inv);color:var(--on-inv);font-size:14px;font-weight:600;white-space:nowrap}
 .pill:active{opacity:.75}
-.mes{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;border-top:1px solid var(--line)}
+.mes{border-top:1px solid var(--line)}
+.mes-b{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 0;border:0;background:none;text-align:left}
+.mes-b:active{opacity:.6}
+.mes-d{padding-bottom:8px}
+.md{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,auto);column-gap:10px;align-items:center;min-height:32px;font-size:14px;color:var(--ink-2)}
+.md > span:first-child{display:flex;align-items:center;gap:8px;min-width:0;padding-left:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md .pt{width:9px;height:9px;border-radius:3px}
+.md > .n{font-size:15px;text-align:right;color:var(--ink);white-space:nowrap}
+.mes-d.apr .md{grid-template-columns:minmax(0,1fr) auto;min-height:44px}
+.mes-d.apr .md > span:first-child{grid-row:1/3}
+.mes-d.apr .md > .n{grid-column:2;grid-row:1;align-self:end}
+.mes-d.apr .md > .dv{grid-column:2;grid-row:2;align-self:start}
+.mes-d.apr .md > .dv:empty,.mes-d.apr .md > span:empty{display:none}
+.mes-d.apr .md-s .md{min-height:32px}
+.md-s{margin:4px 0 0 18px;padding-top:4px;border-top:1px solid var(--line)}
+.md-s .md > span:first-child{padding-left:0}
+.mes-d .ab-acc{margin-top:2px}
+.mes + .nueva{margin-top:6px}
+.mm-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:-8px}
+#dlg-mm{max-height:100%;overflow-y:auto}
+.mm-f{display:flex;align-items:center;gap:12px;margin-top:8px}
+.dlg .mm-f label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+.dlg .mm-f .pt{width:9px;height:9px;border-radius:3px}
+.dlg .mm-f input.cm-a{flex:none;width:148px;height:44px;margin:0;padding:0 12px;text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:18px;font-weight:700}
+.dlg .mm-f input.cm-a::placeholder{font-size:14px;font-weight:400;color:var(--faint)}
+.mm-sep{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+#mm-res{margin-top:14px}
+.aj-ver{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .mes .nom{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mes .nom b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
 .mes.act .nom b{font-weight:700}
@@ -447,7 +474,6 @@ body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-
   <p class="mantra" id="mantra" hidden></p>
 
   <nav class="htabs" id="htabs" aria-label="Ver lo que cambió" hidden>
-    <button type="button" class="htab" data-act="hv" data-v="hoy" aria-pressed="false">Hoy</button>
     <button type="button" class="htab" data-act="hv" data-v="mes" aria-pressed="true">Mes</button>
     <button type="button" class="htab" data-act="hv" data-v="ano" aria-pressed="false">Año</button>
   </nav>
@@ -562,6 +588,7 @@ body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-
         <button type="button" class="btn" data-act="copia-restaurar">Restaurar copia</button>
       </div>
       <button type="button" class="txt-b" data-act="copiar">Copiar como texto para una hoja de cálculo</button>
+      <p class="ayuda aj-ver"><span id="aj-ver"></span><button type="button" class="txt-b" data-act="ver-buscar">Buscar versión nueva</button></p>
       <div class="dlg-b"><button type="button" class="btn pri" data-act="aj-cerrar">Listo</button></div>
     </div>
   </div>
@@ -579,6 +606,25 @@ body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-
         <button type="submit" class="btn pri" id="cm-ok">Cerrar el mes</button>
       </div>
       <button type="button" class="txt-b" data-act="cm-saltar">Ya lo anoté: cerrar sin agregar nada</button>
+    </form>
+  </div>
+
+  <!-- Un mes anotado a mano -->
+  <div class="velo alto" id="velo-mm" hidden>
+    <form class="dlg" id="dlg-mm" role="dialog" aria-modal="true" aria-labelledby="mm-titulo" novalidate>
+      <div class="mm-cab"><h2 id="mm-titulo"></h2><div class="his-y">
+        <button type="button" class="ico" id="mm-ant" data-act="mm-mes" data-d="-1" aria-label="Mes anterior"><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="ico" id="mm-sig" data-act="mm-mes" data-d="1" aria-label="Mes siguiente"><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div></div>
+      <p class="ayuda">Con cuánto terminaste ese mes.</p>
+      <div id="mm-lista"></div>
+      <div class="cm-res" id="mm-res"></div>
+      <p class="error" id="mm-error" role="alert" hidden></p>
+      <div class="dlg-b">
+        <button type="button" class="btn" data-act="mm-cerrar">Cancelar</button>
+        <button type="submit" class="btn pri" id="mm-ok">Guardar</button>
+      </div>
+      <button type="button" class="txt-b" id="mm-quitar" data-act="mm-quitar" hidden>Quitar lo que anoté de este mes</button>
     </form>
   </div>
 
@@ -623,7 +669,8 @@ const TABS = ['liquidez','inversiones','home','ingresos','historia'];
 const TAB_SECS = { liquidez:['caja','ban'], inversiones:['inv'], ingresos:['ing'] };
 const TAB_ANTES = { caja:'liquidez', bancos:'liquidez' };   // pestañas de versiones anteriores, por si llegan en un enlace
 const tabDe = t => TABS.includes(TAB_ANTES[t] || t) ? (TAB_ANTES[t] || t) : '';
-const HV = ['hoy','mes','ano'];   // con qué se compara en el Home: la última fecha guardada, el inicio del mes o el del año
+const HV = ['mes','ano'];   // con qué se compara en el Home: como estaba al empezar el mes o al empezar el año
+const VER = 12, CACHE = 'cash-flow-1';   // VER sube en uno con cada cambio a la app: por él los teléfonos saben que hay una versión nueva
 const SIMBOLOS = ['','$','US$','Bs.','€'];
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic'];
 const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -673,7 +720,7 @@ const datos = {
   conexion: 'abriendo',   // abriendo | ok | sin | cortada
   lento: false
 };
-let ui = { tab:'home', hv:'mes', ab:'', pl:'', hy:'', oc:null, tema:null, ed:null, libre:false, vivo:true };   // hv: con qué se compara · ab: línea abierta · pl: línea con todos sus abonos a la vista · hy: año en Historia · libre: ya se escribió la clave
+let ui = { tab:'home', hv:'mes', ab:'', pl:'', hy:'', mo:'', oc:null, tema:null, ed:null, libre:false, vivo:true };   // hv: con qué se compara · ab: línea abierta · pl: línea con todos sus abonos a la vista · hy: año en Historia · libre: ya se escribió la clave
 let V = { caja:[], inv:[], ban:[], ing:[] }, T = { caja:0, inv:0, ban:0, ing:0 };
 const sym = () => (datos.ajustes && typeof datos.ajustes.sym === 'string') ? datos.ajustes.sym.trim().slice(0,6) : '';
 const oculto = () => ui.oc != null ? !!ui.oc : !!(datos.ajustes && datos.ajustes.oc);
@@ -897,7 +944,8 @@ function piezas(sec){
   }
   return out;
 }
-/* Fotos de los totales por día, de la más antigua a la más nueva (k: el saldo de cada cuenta ese día, si la foto lo trae) */
+/* Fotos de los totales por día, de la más antigua a la más nueva (k: el saldo de cada cuenta ese día, si la foto lo trae).
+   h: anotada a mano, como cierre de un mes que ya pasó · sg: no trae lo acumulado en Ingresos · gm, gi: ingresos y ganancia de inversiones de ese mes */
 let ptsDe = null, ptsMemo = [];
 function puntos(){
   if (ptsDe === datos.historia) return ptsMemo;
@@ -909,7 +957,8 @@ function puntos(){
       const v = d[k];
       if (!/^\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
       const n = x => typeof x === 'number' && isFinite(x) ? Math.round(x * 100) : 0;
-      out.push({ iso: y + '-' + k, c: n(v.c), b: n(v.b), i: n(v.i), a: n(v.c) + n(v.b) + n(v.i), g: n(v.g), k: v.k && typeof v.k === 'object' ? v.k : null });
+      out.push({ iso: y + '-' + k, c: n(v.c), b: n(v.b), i: n(v.i), a: n(v.c) + n(v.b) + n(v.i), g: n(v.g), k: v.k && typeof v.k === 'object' ? v.k : null,
+                 h: v.h ? 1 : 0, sg: typeof v.g !== 'number', gm: Math.max(0, n(v.gm)), gi: Math.max(0, n(v.gi)) });
     }
   }
   ptsDe = datos.historia;
@@ -948,7 +997,7 @@ const pt = s => `<i class="pt" style="--c:${SECS[s].color}"></i>`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ════════ Lo que cambió ════════
-   Con qué se compara, según lo elegido arriba en el Home: Hoy = la última fecha guardada · Mes = como estaba al empezar el mes · Año = al empezar el año.
+   Con qué se compara, según lo elegido arriba en el Home: Mes = como estaba al empezar el mes · Año = al empezar el año.
    Si los registros empiezan después, se compara con el primero que haya y se dice desde cuándo. */
 let REF = null;
 const LETRA = { caja:'c', ban:'b', inv:'i', ing:'g' };
@@ -956,19 +1005,15 @@ const igualFoto = (p, f) => ['c','b','i','g'].every(k => Math.round(f[k] * 100) 
 function refVista(){
   const h = hoy(), pts = puntos().filter(p => p.iso < h);
   if (!pts.length) return null;
-  let p, txt;
-  if (ui.hv === 'hoy'){ p = pts[pts.length - 1]; txt = 'desde el ' + fechaTxt(p.iso); }
-  else {
-    const mes = ui.hv === 'mes', corte = mes ? h.slice(0,8) + '01' : h.slice(0,5) + '01-01';
-    p = pts.filter(x => x.iso < corte).pop();
-    if (p) txt = 'en ' + (mes ? mesTxt(h) : h.slice(0,4));
-    else { p = pts[0]; txt = 'desde el ' + fechaTxt(p.iso); }
-  }
+  const mes = ui.hv === 'mes', corte = mes ? h.slice(0,8) + '01' : h.slice(0,5) + '01-01';
+  let p = pts.filter(x => x.iso < corte).pop(), txt;
+  if (p) txt = 'en ' + (mes ? mesTxt(h) : h.slice(0,4));
+  else { p = pts[0]; txt = 'desde el ' + fechaTxt(p.iso); }
   let k = p.k;   // el detalle por cuenta; si esa foto no lo trae y nada había cambiado desde ella al abrir, vale el de al abrir
   if (!k && apertura && p === pts[pts.length - 1] && igualFoto(p, apertura)) k = apertura.k;
   return { ...p, k, txt };
 }
-const dSec = s => REF ? T[s] - REF[LETRA[s]] : null;
+const dSec = s => !REF || (s === 'ing' && REF.sg) ? null : T[s] - REF[LETRA[s]];   // de un mes anotado a mano no se sabe lo acumulado en Ingresos
 const dCta = c => REF && REF.k ? c.saldo - Math.round((Number(REF.k[c.id]) || 0) * 100) : null;
 const cifra = d => oculto() ? '•••' : numero(Math.abs(d));
 /* En una línea: ▲ subió, ▼ bajó; vacía si sigue igual o no hay con qué comparar */
@@ -1079,7 +1124,7 @@ function pintarHome(){
     b.innerHTML = ''; return;
   }
   const act = T.caja + T.ban + T.inv, liq = T.caja + T.ban, h = hoy(), ta = plata(act);
-  const lab = ui.hv === 'hoy' ? 'hoy, ' + fechaCorta(h) : ui.hv === 'mes' ? mesTxt(h) : h.slice(0,4);
+  const lab = ui.hv === 'mes' ? mesTxt(h) : h.slice(0,4);
   /* dos partes: entre el número principal y la hoja va la caja de dictado, donde siempre estuvo */
   a.innerHTML = `<div class="hv"><p class="over">Activos · ${esc(lab)}</p>${heroHTML(act, 'hero-home')}${bajoHTML(REF ? act - REF.a : null)}</div>`;
   let s = avisoCierreHTML() + '<div class="res">';
@@ -1124,10 +1169,16 @@ function pintarArea(tab){
 
 /* ════════ Historia: el año en números, la evolución y cada mes ════════ */
 /* Abonos marcados como ganancia con fecha después de «desde» y hasta «hasta» */
+function ganAbonos(desde, hasta){
+  const a = Number(desde.replace(/-/g,'')), b = Number(hasta.replace(/-/g,'')), meses = new Set(); let s = 0;
+  for (const k of ACTIVOS) for (const c of V[k]) c.ts.forEach((x,i) => { if (c.tg[i] && c.td[i] > a && c.td[i] <= b){ s += x; meses.add(Math.floor(c.td[i] / 100)); } });
+  return { s, meses };
+}
+/* Lo que generaron las inversiones en ese tiempo: los abonos marcados, más lo escrito en los meses anotados a mano que no tengan abonos marcados */
 function ganancias(desde, hasta){
-  const a = Number(desde.replace(/-/g,'')), b = Number(hasta.replace(/-/g,'')); let s = 0;
-  for (const k of ACTIVOS) for (const c of V[k]) c.ts.forEach((x,i) => { if (c.tg[i] && c.td[i] > a && c.td[i] <= b) s += x; });
-  return s;
+  const { s, meses } = ganAbonos(desde, hasta); let t = s;
+  for (const p of puntos()) if (p.gi && p.iso > desde && p.iso <= hasta && !meses.has(Number(p.iso.slice(0,4) + p.iso.slice(5,7)))) t += p.gi;
+  return t;
 }
 function pintarHistoria(){
   const el = $('v-historia');
@@ -1159,24 +1210,40 @@ function pintarHistoria(){
     <div class="rens">${filas}</div>${nota}
     <div class="his-t"><h2>Evolución</h2></div>${evoHTML()}
     <div class="his-t"><h2>Mes a mes</h2>${pill}</div>${mesesHTML(y, pts, act)}`;
+  el.querySelectorAll('.mes-d').forEach(d => {   // si un nombre no cabe junto a su cambio y su monto, el cambio baja a un segundo renglón
+    if ([...d.querySelectorAll('.md > span:first-child')].some(n => n.scrollWidth > n.clientWidth + 1)) d.classList.add('apr');
+  });
   evoMarca(sel ? evo.pts.findIndex(p => p.iso === sel) : -1);
 }
-/* Cada mes del año, del más nuevo al más viejo: con cuánto terminó, lo que cambió y si ya se cerró */
+/* Cada mes del año, del más nuevo al más viejo: con cuánto terminó y lo que cambió. Al tocarlo se abre su detalle por sección.
+   Los meses que ya pasaron se pueden corregir a mano, y al final se anotan los de antes de empezar a usar la app. */
 function mesesHTML(y, pts, act){
-  const h = hoy(), mAct = h.slice(0,7), m0 = primerMes(), pend = usaCierres() ? mesPendiente() : '';
+  const h = hoy(), mAct = h.slice(0,7), m0 = primerMes(), pend = usaCierres() ? mesPendiente() : '', puede = !!(colHist && datos.firme.h);
   const desde = m0 > y + '-01' ? m0 : y + '-01', hasta = y === h.slice(0,4) ? mAct : y + '-12';
+  const sig = v => oculto() ? '•••••' : (v < 0 ? MENOS : '+') + plataReal(Math.abs(v));
   let s = '';
   for (let m = hasta, i = 0; m >= desde && i < 12; m = mesAnt(m), i++){
     const fin = m + '-' + pad(finDeMes(m)), actual = m === mAct;
-    const ult = pts.filter(p => p.iso <= fin).pop(), tot = actual ? act : ult ? ult.a : null;
-    if (tot == null) continue;
+    const ult = pts.filter(p => p.iso <= fin).pop();
+    if (!actual && !ult) continue;
+    const now = actual ? { c: T.caja, b: T.ban, i: T.inv, g: T.ing, sg: false } : ult, tot = now.c + now.b + now.i;
     const prev = pts.filter(p => p.iso < m + '-01').pop() || pts.filter(p => p.iso.slice(0,7) === m)[0] || null;
-    const d = prev ? tot - prev.a : 0, rec = cierre(m), g = ganancias(mesAnt(m) + '-31', fin);
-    const nota = rec ? 'Cerrado' + (g ? ' · ganancia ' + masPlata(g) : '') : m === pend && !actual ? 'Sin cerrar' : '';
-    s += `<div class="mes${actual ? ' act' : ''}"><span class="nom"><b>${cap(mesTxt(m))}${actual ? '<span class="et">en curso</span>' : ''}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</span>`
-      + `<span class="der"><span class="n">${esc(plata(tot))}</span>${d ? dvHTML(d) : ''}</span></div>`;
+    const d = prev ? tot - prev.a : 0, rec = cierre(m), g = ganancias(mesAnt(m) + '-31', fin), mano = !actual && ult.h === 1 && ult.iso === fin;
+    const nota = rec || mano ? (rec ? 'Cerrado' : 'Anotado a mano') + (g ? ' · ganancia ' + masPlata(g) : '') : m === pend && !actual ? 'Sin cerrar' : '';
+    const ab = ui.mo === m; let det = '';
+    if (ab){
+      const fila = (k, nombre, v, dv) => `<div class="md"><span>${pt(k)}${nombre}</span>${dvHTML(dv)}<span class="n">${esc(plata(v))}</span></div>`;
+      const flujo = (t, v) => `<div class="md fl"><span>${t}</span><span></span><span class="n">${esc(sig(v))}</span></div>`;
+      const ing = mano && ult.gm ? ult.gm : now.sg || !prev || prev.sg ? 0 : now.g - prev.g;   // lo que entró ese mes
+      det = fila('caja', 'Efectivo', now.c, prev ? now.c - prev.c : 0) + fila('ban', 'Bancos', now.b, prev ? now.b - prev.b : 0) + fila('inv', 'Inversiones', now.i, prev ? now.i - prev.i : 0)
+        + (ing || g ? '<div class="md-s">' + (ing ? flujo('Ingresos del mes', ing) : '') + (g ? flujo('Ganancia de inversiones', g) : '') + '</div>' : '')
+        + (!actual && puede ? `<div class="ab-acc"><span><button type="button" data-act="mm-abrir" data-m="${m}">Editar ${mesTxt(m)}</button></span></div>` : '');
+    }
+    s += `<div class="mes${actual ? ' act' : ''}" id="mes-${m}"><button type="button" class="mes-b" data-act="mes-abrir" data-m="${m}" aria-expanded="${ab}"><span class="nom"><b>${cap(mesTxt(m))}${actual ? '<span class="et">en curso</span>' : ''}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</span>`
+      + `<span class="der"><span class="n">${esc(plata(tot))}</span>${d ? dvHTML(d) : ''}</span></button>${det ? `<div class="mes-d">${det}</div>` : ''}</div>`;
   }
-  return s;
+  if (puede && mesAnt(m0) >= MM_MIN) s += `<button type="button" class="nueva" data-act="mm-abrir" data-m="${mesAnt(m0)}">${I.mas}Anotar un mes anterior</button>`;
+  return s + (s ? '<p class="pie">Toca un mes para ver su detalle.</p>' : '');
 }
 
 /* ── Evolución: efectivo, bancos e inversiones apilados, un escalón por cada fecha guardada; al deslizar se vuelve a esa fecha ── */
@@ -1281,6 +1348,7 @@ function pintarAviso(){
   const a = $('aviso'); let txt = '', boton = '', acc = '';
   if (datos.conexion === 'sin') txt = 'Este navegador no deja guardar aquí. Si estás en navegación privada, sal de ella y vuelve a abrir la app.';
   else if (datos.conexion === 'cortada'){ txt = 'No se pudieron leer tus números.'; boton = 'Reintentar'; acc = 'reintentar'; }
+  else if (verNueva && !candado()){ txt = 'Hay una versión nueva de la app.'; boton = 'Actualizar'; acc = 'actualizar'; }
   else if (enIOS && !instalada() && !instVisto && !candado()){   // abierta en Safari: lo que se guarde aquí no pasa al ícono
     txt = 'Para tenerla como app: toca Compartir y luego «Agregar a inicio». Carga tus números después, abriéndola desde el ícono.'; boton = 'Entendido'; acc = 'inst-ok';
   }
@@ -1414,6 +1482,17 @@ async function escribirDias(cambios){
     const ya = datos.historia[y], d = { ...((ya && ya.d) || {}), ...porAno[y] };
     if (ya) await conLimite(colHist.doc(y).update({ d })); else await conLimite(colHist.doc(y).set({ d }));
     datos.historia = { ...datos.historia, [y]: { ...(datos.historia[y] || {}), d } };
+  }
+}
+/* Quita las fotos de esos días. Va el mapa completo del año, sin ellas. */
+async function quitarDias(isos){
+  const porAno = {};
+  for (const iso of isos) (porAno[iso.slice(0,4)] = porAno[iso.slice(0,4)] || []).push(iso.slice(5));
+  for (const y in porAno){
+    const ya = datos.historia[y]; if (!ya || !ya.d) continue;
+    const d = { ...ya.d }; for (const k of porAno[y]) delete d[k];
+    await conLimite(colHist.doc(y).update({ d }));
+    datos.historia = { ...datos.historia, [y]: { ...ya, d } };
   }
 }
 async function guardarAjustes(parche, callado){   // callado: sin aviso si falla (lo dice quien llama)
@@ -1961,6 +2040,7 @@ function pintarAjustes(){
   $('aj-clave').innerHTML = k ? '<button type="button" class="ficha" data-act="clave" data-q="cambiar">Cambiar</button><button type="button" class="ficha" data-act="clave" data-q="quitar">Quitar</button>'
                               : '<button type="button" class="ficha" data-act="clave" data-q="poner">Poner clave</button>';
   $('aj-copia-t').textContent = ultimaCopiaTxt();
+  $('aj-ver').textContent = 'Versión ' + VER;
 }
 function filasCopia(){
   const out = [];
@@ -2056,6 +2136,112 @@ function aplicarCopia(){
   location.reload();
 }
 
+/* ════════ Un mes anotado a mano ════════
+   Para los meses que ya pasaron: con cuánto terminó cada sección y, si se quiere, lo que entró y lo que generaron las inversiones ese mes.
+   Queda como la foto del último día de ese mes, con h:1 · gm = ingresos del mes · gi = ganancia de las inversiones del mes. */
+let mm = null;
+const MM_MIN = '2000-01';
+const topeMm = () => mesAnt(hoy().slice(0,7));   // el último mes que ya pasó
+const crudaDia = iso => { const y = datos.historia[iso.slice(0,4)]; return y && y.d && y.d[iso.slice(5)] ? y.d[iso.slice(5)] : null; };
+function cargaMm(ym){
+  armar();
+  const fin = ym + '-' + pad(finDeMes(ym)), pts = puntos();
+  const base = pts.filter(p => p.iso <= fin).pop() || null;   // como terminó ese mes según lo que ya hay
+  const guia = base || pts[0] || { c: T.caja, b: T.ban, i: T.inv };   // lo más cercano que se sabe: de ahí salen los números propuestos
+  const propio = base && base.iso === fin && base.h ? base : null;
+  const conGan = !!cierre(ym) || ganAbonos(mesAnt(ym) + '-31', fin).s !== 0;   // ese mes ya tiene su ganancia anotada abono por abono
+  const t = v => v ? numero(v) : '';
+  mm = { ym, fin, ocupado: false, propio: !!propio,
+         conIng: V.ing.length > 0 || !!(propio && propio.gm), conGi: !conGan && (V.inv.length > 0 || !!(propio && propio.gi)),
+         f: { c: numero(guia.c), b: numero(guia.b), i: numero(guia.i), gm: propio ? t(propio.gm) : '', gi: propio ? t(propio.gi) : '' } };
+}
+function abrirMm(ym){
+  if (!/^\d{4}-\d{2}$/.test(ym || '') || ym > topeMm() || ym < MM_MIN) return;
+  if (!colHist || !datos.firme.h){ toast('Aún está abriendo. Inténtalo en un momento.'); return; }
+  cargaMm(ym); pintarMm(true);
+  $('velo-mm').hidden = false;
+}
+function cerrarMm(){ mm = null; $('velo-mm').hidden = true; }
+function moverMm(d){
+  if (!mm || mm.ocupado) return;
+  const n = Number(mm.ym.slice(0,4)) * 12 + Number(mm.ym.slice(5,7)) - 1 + (d < 0 ? -1 : 1), ym = Math.floor(n / 12) + '-' + pad(n % 12 + 1);
+  if (ym > topeMm() || ym < MM_MIN) return;
+  cargaMm(ym); pintarMm(true);
+}
+function pintarMm(todo){
+  if (!mm) return;
+  if (todo){
+    $('mm-titulo').textContent = cap(mesTxt(mm.ym)) + ' ' + mm.ym.slice(0,4);
+    $('mm-ant').disabled = mm.ym <= MM_MIN; $('mm-sig').disabled = mm.ym >= topeMm();
+    const campo = (k, nombre, punto) => `<div class="mm-f"><label for="mm-${k}">${punto ? pt(punto) : ''}${nombre}</label>`
+      + `<input type="text" class="cm-a" id="mm-${k}" data-k="${k}" inputmode="decimal" autocomplete="off" maxlength="18" value="${esc(mm.f[k])}"${punto ? '' : ' placeholder="Opcional"'}></div>`;
+    $('mm-lista').innerHTML = campo('c', 'Efectivo', 'caja') + campo('b', 'Bancos', 'ban') + campo('i', 'Inversiones', 'inv')
+      + (mm.conIng || mm.conGi ? '<div class="mm-sep">' + (mm.conIng ? campo('gm', 'Ingresos del mes') : '') + (mm.conGi ? campo('gi', 'Ganancia de inversiones') : '') + '</div>' : '');
+    $('mm-quitar').hidden = !mm.propio; $('mm-error').hidden = true; $('mm-ok').disabled = false;
+  }
+  const tot = leeMonto(mm.f.c) + leeMonto(mm.f.b) + leeMonto(mm.f.i);
+  $('mm-res').innerHTML = `<div class="cm-r f"><span>Total activos</span><span class="n">${esc(plataReal(tot))}</span></div>`;
+}
+/* Vuelve a dejar un día como estaba (o sin foto, si no la tenía) */
+async function reponerDia(iso, antes){
+  try { await enCola('h', () => antes ? escribirDias({ [iso]: antes }) : quitarDias([iso])); } catch (e){ toast(porQue(e)); }
+  pintar();
+}
+async function guardarMm(){
+  if (!mm || mm.ocupado) return;
+  const err = $('mm-error'), falla = t => { err.textContent = t; err.hidden = false; };
+  if (!colHist || !datos.firme.h){ falla('Aún está abriendo. Inténtalo en un momento.'); return; }
+  const { ym, fin, f } = mm;
+  if (![f.c, f.b, f.i].some(t => /\d/.test(t))){ falla('Escribe con cuánto terminaste ese mes.'); return; }
+  const c = leeMonto(f.c), b = leeMonto(f.b), i = leeMonto(f.i), gm = mm.conIng ? leeMonto(f.gm) : 0, gi = mm.conGi ? leeMonto(f.gi) : 0;
+  const base = puntos().filter(p => p.iso <= fin).pop() || null, antes = crudaDia(fin);
+  const foto = { c: c / 100, b: b / 100, i: i / 100, h: 1 };
+  if (base && !base.sg) foto.g = base.g / 100;                                             // lo acumulado en Ingresos sigue como iba
+  if (base && base.k && base.c === c && base.b === b && base.i === i) foto.k = base.k;   // mismos totales: sigue valiendo el detalle por cuenta
+  if (gm) foto.gm = gm / 100;
+  if (gi) foto.gi = gi / 100;
+  mm.ocupado = true; $('mm-ok').disabled = true; err.hidden = true;
+  try { await enCola('h', () => escribirDias({ [fin]: foto })); }
+  catch (e){ if (mm){ mm.ocupado = false; $('mm-ok').disabled = false; } falla(porQue(e)); return; }
+  cerrarMm(); ui.hy = ym.slice(0,4); ui.mo = ym; pintar();
+  toast(cap(mesTxt(ym)) + ' ' + ym.slice(0,4) + ' quedó anotado.', 'Deshacer', () => reponerDia(fin, antes));
+}
+async function quitarMm(){
+  if (!mm || mm.ocupado || !mm.propio) return;
+  const { ym, fin } = mm, antes = crudaDia(fin);
+  if (!antes){ cerrarMm(); return; }
+  mm.ocupado = true;
+  try { await enCola('h', () => quitarDias([fin])); }
+  catch (e){ if (mm) mm.ocupado = false; $('mm-error').textContent = porQue(e); $('mm-error').hidden = false; return; }
+  cerrarMm(); pintar();
+  toast('Se quitó lo anotado de ' + mesTxt(ym) + '.', 'Deshacer', () => reponerDia(fin, antes));
+}
+
+/* ════════ Versión nueva ════════
+   La app abre desde lo guardado en el teléfono. Aquí se mira si en internet ya hay una versión más nueva y se ofrece pasar a ella. */
+let verNueva = '', verT = 0;
+async function buscaVersion(aMano){
+  if (verNueva){ pintarAviso(); if (aMano === true) toast('Hay una versión nueva.', 'Actualizar', actualizar); return; }
+  if (aMano !== true && verT && Date.now() - verT < 60000) return;
+  verT = Date.now();
+  let hay = false, fallo = false;
+  try {
+    const r = await fetch('index.html?fresco=' + verT, { cache: 'no-cache' });
+    const t = r.ok ? await r.text() : '', m = /const VER = (\d+)/.exec(t);
+    if (m && Number(m[1]) > VER){ verNueva = t; hay = true; } else if (!m) fallo = true;
+  } catch (e){ fallo = true; }
+  if (hay) pintarAviso();
+  if (aMano === true) toast(hay ? 'Hay una versión nueva.' : fallo ? 'No se pudo revisar. Mira tu conexión.' : 'Ya tienes la última versión.', hay ? 'Actualizar' : '', hay ? actualizar : null);
+}
+async function actualizar(){
+  if (!verNueva) return;
+  try {   // la deja guardada en el teléfono, para que sea la que abra
+    const c = await caches.open(CACHE), cab = { headers: { 'Content-Type': 'text/html; charset=utf-8' } };
+    await Promise.all(['./', 'index.html'].map(u => c.put(u, new Response(verNueva, cab))));
+  } catch (e) {}
+  location.reload();
+}
+
 /* ════════ Acciones ════════ */
 const ACC = {
   tab: el => { const t = el.dataset.tab; if (t === ui.tab) $('main').scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); else irA(t); },
@@ -2081,6 +2267,20 @@ const ACC = {
   'cm-cerrar': () => cerrarCm(),
   'cm-modo': el => { const f = cm && cm.filas[Number(el.dataset.i)]; if (f && !cm.ocupado){ f.modo = el.dataset.m === 'co' ? 'co' : 're'; pintarCm(true); } },
   'cm-saltar': () => guardarCm(true),
+  'mes-abrir': el => {   // abre o cierra el detalle de un mes; solo uno abierto a la vez
+    const m = el.dataset.m; ui.mo = ui.mo === m ? '' : m; pintar();
+    const caja = $('mes-' + m), b = caja && caja.querySelector('.mes-b'); if (!caja) return;
+    if (b) try { b.focus({ preventScroll:true }); } catch (e) {}
+    if (!ui.mo) return;
+    const z = $('main'), r = z.getBoundingClientRect(), g = caja.getBoundingClientRect(), falta = g.bottom - (r.bottom - 112);
+    if (falta > 0) z.scrollTo({ top: z.scrollTop + Math.min(falta, Math.max(0, g.top - r.top - 8)), behavior: reduce() ? 'auto' : 'smooth' });
+  },
+  'mm-abrir': el => abrirMm(el.dataset.m),
+  'mm-cerrar': () => cerrarMm(),
+  'mm-mes': el => moverMm(Number(el.dataset.d)),
+  'mm-quitar': () => quitarMm(),
+  actualizar: () => actualizar(),
+  'ver-buscar': () => buscaVersion(true),
   'en-entrar': () => { en.tocado = true; quizaSalir(); },
   clave: el => pedirClave(el.dataset.q),
   ojo: () => { ui.oc = !oculto(); pintar(); if (refAjustes && datos.firme.a) guardarAjustes({ oc: ui.oc ? 1 : 0 }); },
@@ -2123,6 +2323,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'velo-cta'){ cerrarCta(); return; }
   if (e.target.id === 'velo-aj'){ $('velo-aj').hidden = true; return; }
   if (e.target.id === 'velo-cm'){ if (!cm || !cm.ocupado) cerrarCm(); return; }
+  if (e.target.id === 'velo-mm'){ if (!mm || !mm.ocupado) cerrarMm(); return; }
   const k = e.target.closest('#teclas [data-k]'); if (k){ tecla(k.dataset.k); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = ACC[el.dataset.act]; if (f) f(el, e);
@@ -2143,7 +2344,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape'){
-    if (!$('velo-cm').hidden){ if (!cm || !cm.ocupado) cerrarCm(); }
+    if (!$('velo-mm').hidden){ if (!mm || !mm.ocupado) cerrarMm(); }
+    else if (!$('velo-cm').hidden){ if (!cm || !cm.ocupado) cerrarCm(); }
     else if (!$('velo-cta').hidden) cerrarCta(); else if (!$('velo-aj').hidden) $('velo-aj').hidden = true; else if (ed) cerrarEd(true);
     return;
   }
@@ -2166,6 +2368,12 @@ $('ed-form').addEventListener('submit', e => { e.preventDefault(); guardarEd(); 
 $('dlg-cta').addEventListener('submit', e => { e.preventDefault(); guardarCta(); });
 $('ia').addEventListener('submit', e => { e.preventDefault(); preguntarIA(); });
 $('dlg-cm').addEventListener('submit', e => { e.preventDefault(); guardarCm(false); });
+$('dlg-mm').addEventListener('submit', e => { e.preventDefault(); guardarMm(); });
+$('mm-lista').addEventListener('input', e => { const k = e.target.dataset.k; if (mm && k in mm.f){ mm.f[k] = e.target.value; pintarMm(false); } });
+$('mm-lista').addEventListener('change', e => { const k = e.target.dataset.k; if (mm && k in mm.f){ mm.f[k] = /\d/.test(mm.f[k]) ? numero(leeMonto(mm.f[k])) : ''; e.target.value = mm.f[k]; } });
+$('mm-lista').addEventListener('focusin', e => {   // al entrar a un campo queda todo marcado: escribir lo reemplaza
+  const c = e.target; if (c.classList && c.classList.contains('cm-a')) setTimeout(() => { try { c.setSelectionRange(0, c.value.length); } catch (err) {} }, 0);
+});
 $('cm-lista').addEventListener('input', e => {   // el monto o la cuenta de destino de una fila del cierre
   const f = cm && cm.filas[Number(e.target.dataset.i)]; if (!f) return;
   if (e.target.classList.contains('cm-a')) f.txt = e.target.value; else if (e.target.classList.contains('cm-s')) f.dest = e.target.value;
@@ -2223,6 +2431,10 @@ arrancar({});
 addEventListener('storage', e => { if (e.key && e.key.startsWith(LS)) LOCAL.avisa(e.key.slice(LS.length)); });   // otro lado de la misma app guardó algo
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+if (/^https?:$/.test(location.protocol)){   // al abrir y cada vez que se vuelve a la app: ¿hay una versión nueva?
+  addEventListener('load', () => setTimeout(buscaVersion, 2500));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(buscaVersion, 1200); });
+}
 })();
 </script>
 </body>
