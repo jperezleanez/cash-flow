@@ -228,6 +228,27 @@ button.sh:active{opacity:.6}
 .mm-sep{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
 #mm-res{margin-top:14px}
 .aj-ver{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+
+/* ── Notas: la nota de siempre. Títulos subrayados, sumas en letra de máquina, resultados en dorado ── */
+:root{--oro:#8A6100;--azul:#1D5FD0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--oro:#E3B341;--azul:#4C9BFF} }
+:root[data-theme="dark"], html:root[data-tema="oscuro"]{--oro:#E3B341;--azul:#4C9BFF}
+html:root[data-tema="claro"]{--oro:#8A6100;--azul:#1D5FD0}
+.nota u{text-decoration-thickness:2px;text-underline-offset:3px}
+.nt-t{margin:8px 0 18px;font-family:var(--f-num);font-size:26px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
+.nt-h{margin:16px 0 8px;font-family:var(--f-num);font-size:20px;font-weight:800;text-transform:uppercase}
+.nt-h.nt-a{margin:0;font-size:22px;font-weight:400}
+.nt-a u{font-weight:800}
+.nt-b{padding:12px 14px;border-radius:14px;background:var(--surface);font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.nt-l{display:block;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);-webkit-user-select:text;user-select:text}
+button.nt-l:active{opacity:.55}
+.nt-l.aire{margin-top:1.4em}
+.nota .nt-n{font-style:italic;font-weight:700;text-transform:uppercase;text-decoration-thickness:1px}
+.nt-r{font-style:italic;font-weight:700;color:var(--oro);white-space:nowrap}
+.nt-i{font-weight:700}
+.nt-w{font-style:italic;font-weight:700;color:var(--azul)}
+.nt-v{font-style:italic;color:var(--mute)}
+#nw-txt{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700}
 .mes .nom{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mes .nom b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
 .mes.act .nom b{font-weight:700}
@@ -478,6 +499,11 @@ body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-
     <button type="button" class="htab" data-act="hv" data-v="ano" aria-pressed="false">Año</button>
   </nav>
 
+  <nav class="htabs" id="htabs-h" aria-label="Historia o notas" hidden>
+    <button type="button" class="htab" id="hh-his" data-act="hh" data-v="his" aria-pressed="true">Historia</button>
+    <button type="button" class="htab" data-act="hh" data-v="notas" aria-pressed="false">Notas</button>
+  </nav>
+
   <main id="main">
     <div id="aviso" class="aviso" role="status" hidden></div>
 
@@ -628,6 +654,20 @@ body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-
     </form>
   </div>
 
+  <!-- Networth: se escribe a mano -->
+  <div class="velo alto" id="velo-nw" hidden>
+    <form class="dlg" id="dlg-nw" role="dialog" aria-modal="true" aria-labelledby="nw-titulo" novalidate>
+      <h2 id="nw-titulo">Networth</h2>
+      <p class="ayuda">Este número lo escribes tú: la app no lo calcula. Déjalo vacío para quitarlo.</p>
+      <input type="text" id="nw-txt" inputmode="decimal" maxlength="24" autocomplete="off" aria-labelledby="nw-titulo">
+      <p class="error" id="nw-error" role="alert" hidden></p>
+      <div class="dlg-b">
+        <button type="button" class="btn" data-act="nw-cerrar">Cancelar</button>
+        <button type="submit" class="btn pri">Guardar</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Restaurar una copia -->
   <div class="velo alto rc" id="velo-rc" hidden>
     <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rc-titulo">
@@ -670,7 +710,7 @@ const TAB_SECS = { liquidez:['caja','ban'], inversiones:['inv'], ingresos:['ing'
 const TAB_ANTES = { caja:'liquidez', bancos:'liquidez' };   // pestañas de versiones anteriores, por si llegan en un enlace
 const tabDe = t => TABS.includes(TAB_ANTES[t] || t) ? (TAB_ANTES[t] || t) : '';
 const HV = ['mes','ano'];   // con qué se compara en el Home: como estaba al empezar el mes o al empezar el año
-const VER = 12, CACHE = 'cash-flow-1';   // VER sube en uno con cada cambio a la app: por él los teléfonos saben que hay una versión nueva
+const VER = 13, CACHE = 'cash-flow-1';   // VER sube en uno con cada cambio a la app: por él los teléfonos saben que hay una versión nueva
 const SIMBOLOS = ['','$','US$','Bs.','€'];
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic'];
 const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -720,7 +760,7 @@ const datos = {
   conexion: 'abriendo',   // abriendo | ok | sin | cortada
   lento: false
 };
-let ui = { tab:'home', hv:'mes', ab:'', pl:'', hy:'', mo:'', oc:null, tema:null, ed:null, libre:false, vivo:true };   // hv: con qué se compara · ab: línea abierta · pl: línea con todos sus abonos a la vista · hy: año en Historia · libre: ya se escribió la clave
+let ui = { tab:'home', hv:'mes', hh:'his', ab:'', pl:'', hy:'', mo:'', oc:null, tema:null, ed:null, libre:false, vivo:true };   // hv: con qué se compara · ab: línea abierta · pl: línea con todos sus abonos a la vista · hy: año en Historia · libre: ya se escribió la clave
 let V = { caja:[], inv:[], ban:[], ing:[] }, T = { caja:0, inv:0, ban:0, ing:0 };
 const sym = () => (datos.ajustes && typeof datos.ajustes.sym === 'string') ? datos.ajustes.sym.trim().slice(0,6) : '';
 const oculto = () => ui.oc != null ? !!ui.oc : !!(datos.ajustes && datos.ajustes.oc);
@@ -1184,8 +1224,9 @@ function pintarHistoria(){
   const el = $('v-historia');
   if (cargando()){ el.innerHTML = '<p class="over">Historia</p>' + ESQ; evo = null; return; }
   if (!hayCuentas()){ el.innerHTML = '<p class="over">Historia</p><p class="vacio">Cuando tengas cuentas, aquí vas a ver tu año en números, cómo cambian tus activos y cada mes.</p>'; evo = null; return; }
+  if (ui.hh === 'notas'){ pintarNotas(el); evo = null; return; }
   const h = hoy(), yAct = h.slice(0,4), pts = puntos().filter(p => p.iso < h), act = T.caja + T.ban + T.inv;
-  const anos = [...new Set(pts.map(p => p.iso.slice(0,4)).concat(yAct))].sort();
+  const anos = anosHistoria();
   const y = anos.includes(ui.hy) ? ui.hy : yAct, esAct = y === yAct, k = anos.indexOf(y);
   const enAno = pts.filter(p => p.iso.slice(0,4) === y), antes = pts.filter(p => p.iso < y + '-01-01').pop();
   const ini = antes || enAno[0] || null, fin = esAct ? act : enAno.length ? enAno[enAno.length - 1].a : null;
@@ -1206,7 +1247,7 @@ function pintarHistoria(){
   const mAct = h.slice(0,7), pend = mesPendiente() || (cierre(mAct) ? '' : mAct);
   const pill = esAct && pend && usaCierres() && colHist && datos.firme.h ? `<button type="button" class="pill" data-act="cm-abrir" data-m="${pend}">Cerrar ${mesTxt(pend)}</button>` : '';
   const sel = evo && evo.i < evo.pts.length - 1 ? evo.pts[evo.i].iso : '';   // si se estaba viendo otra fecha, se queda en ella
-  el.innerHTML = `<div class="his-cab"><p class="over">Historia · ${y}</p>${anos.length > 1 ? `<div class="his-y">${flecha(k - 1, 'Año anterior')}${flecha(k + 1, 'Año siguiente')}</div>` : ''}</div>
+  el.innerHTML = `<div class="his-cab"><p class="over">El año en números</p>${anos.length > 1 ? `<div class="his-y">${flecha(k - 1, 'Año anterior')}${flecha(k + 1, 'Año siguiente')}</div>` : ''}</div>
     <div class="rens">${filas}</div>${nota}
     <div class="his-t"><h2>Evolución</h2></div>${evoHTML()}
     <div class="his-t"><h2>Mes a mes</h2>${pill}</div>${mesesHTML(y, pts, act)}`;
@@ -1368,6 +1409,10 @@ function pintar(){
   const ht = $('htabs');
   ht.hidden = !(ui.tab === 'home' && !cerrada && !cargando() && hayCuentas());
   ht.querySelectorAll('.htab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ui.hv)));
+  const hn = $('htabs-h');   // en Historia: el año en números o la nota
+  hn.hidden = !(ui.tab === 'historia' && !cerrada && !cargando() && hayCuentas());
+  hn.querySelectorAll('.htab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ui.hh)));
+  $('hh-his').textContent = 'Historia ' + anoHistoria();
   if (ui.tab !== 'home' || cerrada){ $('home-a').innerHTML = ''; $('home-b').innerHTML = ''; }   // solo queda pintada la pestaña que se ve
   for (const t of TABS) if (t !== 'home' && (t !== ui.tab || cerrada)) $('v-' + t).innerHTML = '';
   if (ui.tab !== 'historia' || cerrada) evo = null;
@@ -2242,10 +2287,116 @@ async function actualizar(){
   location.reload();
 }
 
+/* ════════ Notas: la nota de siempre, armada con los números de la app ════════
+   Cada cuenta es su suma y los totales se suman igual que en la nota del teléfono. Tocar una suma abre su editor.
+   El «networth» no sale de las cuentas: se escribe a mano y queda en los ajustes (nw). */
+const HH = ['his','notas'];
+const anosHistoria = () => { const h = hoy(); return [...new Set(puntos().filter(p => p.iso < h).map(p => p.iso.slice(0,4)).concat(h.slice(0,4)))].sort(); };
+const anoHistoria = () => anosHistoria().includes(ui.hy) ? ui.hy : hoy().slice(0,4);
+const nw = () => { const v = datos.ajustes && datos.ajustes.nw; return typeof v === 'string' ? v.slice(0,40) : ''; };
+const notaSuma = (ts, menos, corte) => ts.length ? ts.map((x,i) => (i ? corte || '' : '') + (x < 0 ? menos : i ? '+' : '') + numero(Math.abs(x))).join('') : '0';
+const notaNombre = c => c.name + (c.sec === 'inv' && c.r > 0 && !c.name.includes('%') ? ' (' + rendTxt(c.r) + ')' : '');   // «Empresa (5%)», como en la nota
+function notaFecha(){   // el día del último cambio guardado
+  const h = hoy(), p = puntos().filter(x => x.iso <= h).pop(), d = p ? p.iso : h;
+  return d.slice(8) + '/' + d.slice(5,7) + '/' + d.slice(0,4);
+}
+/* Los bloques de la nota: { t: título, filas: [{ n: nombre, e: los números que se suman, r: el resultado, c: la cuenta, abajo: la suma va en el renglón de abajo, aire: renglón en blanco antes }] } */
+function notaPartes(){
+  const partes = [], sinCeros = xs => { const v = xs.filter(x => x); return v.length ? v : [0]; };
+  const total = (n, xs, aire) => { const e = sinCeros(xs); return { n, e, r: e.reduce((s,x) => s + x, 0), abajo: true, aire }; };
+  const cuentas = (s, abajo, sola) => V[s].map((c,i) => ({ n: sola && V[s].length === 1 ? '' : notaNombre(c), e: c.ts, r: c.saldo, c: c.id, abajo, aire: abajo && i > 0 }));
+  const terminosInv = () => piezas('inv').map(p => p.saldo);
+  if (V.caja.length){
+    const filas = cuentas('caja', false, true);
+    if (V.caja.length > 1) filas.push(total('Total caja', V.caja.map(c => c.saldo), true));
+    partes.push({ t: 'Caja', filas });
+  }
+  if (V.inv.length){
+    const filas = cuentas('inv', false, false); let primero = true;
+    for (const p of piezas('inv')) if (p.grupo){ filas.push(total('Total ' + p.grupo, p.cuentas.map(c => c.saldo), primero)); primero = false; }
+    if (V.inv.length > 1) filas.push(total('Total inversiones', terminosInv(), primero));
+    partes.push({ t: 'Inversiones', filas });
+  }
+  if (V.ban.length){
+    const filas = cuentas('ban', false, false);
+    if (V.ban.length > 1) filas.push(total('Total bancos', V.ban.map(c => c.saldo), true));
+    partes.push({ t: 'Bancos', filas });
+  }
+  if (ACTIVOS.some(s => V[s].length)){
+    const filas = [], liq = ['caja','ban'].filter(s => V[s].length);
+    if (liq.length) filas.push(total('Total liquidez', liq.map(s => T[s]), false));
+    if (V.inv.length) filas.push(total('Total inversiones', terminosInv(), filas.length > 0));
+    filas.push(total('Total activos', [T.caja + T.ban, T.inv].filter((x,i) => i ? V.inv.length : liq.length), filas.length > 0));
+    partes.push({ t: 'Total activos', filas });
+  }
+  if (V.ing.length){
+    const filas = cuentas('ing', true, false);
+    if (V.ing.length > 1) filas.push(total('Total ingresos', V.ing.map(c => c.saldo), true));
+    partes.push({ t: 'Ingresos', filas });
+  }
+  if (partes.length) partes[partes.length - 1].filas.push({ nw: true, aire: true });
+  return partes;
+}
+function pintarNotas(el){
+  const oc = oculto(), res = v => `<b class="nt-r">${oc ? '•••••' : esc((v < 0 ? MENOS : '') + numero(Math.abs(v)))}</b>`;
+  const cuerpo = f => f.e.length > 1 ? `${oc ? '•••' : notaSuma(f.e, MENOS, '<wbr>')} <b class="nt-i">=</b> ${res(f.r)}` : res(f.r);
+  let h = `<div class="nota"><h2 class="nt-t"><u>Cash flow</u></h2><h3 class="nt-h nt-a"><u>Activos</u> - ${notaFecha()}</h3>`;
+  for (const p of notaPartes()){
+    h += `<h3 class="nt-h"><u>${esc(p.t)}</u></h3><div class="nt-b">`;
+    for (const f of p.filas){
+      const cls = 'nt-l' + (f.aire ? ' aire' : '');
+      if (f.nw){
+        h += `<button type="button" class="${cls}" data-act="nw-abrir"><u class="nt-n">Networth</u>:<br>${nw() ? `<b class="nt-w">${oc ? '•••••' : esc(nw())}</b>` : '<span class="nt-v">Toca para escribirlo</span>'}</button>`;
+        continue;
+      }
+      const et = f.n ? `<u class="nt-n">${esc(f.n)}</u>:${f.abajo ? '<br>' : ' '}` : '';
+      h += f.c ? `<button type="button" class="${cls}" data-act="editar" data-c="${esc(f.c)}">${et}${cuerpo(f)}</button>` : `<p class="${cls}">${et}${cuerpo(f)}</p>`;
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h + '</div><button type="button" class="nueva" data-act="nota-copiar">Copiar la nota</button>'
+    + '<p class="pie">Es tu nota de siempre, armada con los números de la app. Toca una suma para cambiarla.</p>';
+}
+/* La misma nota, en texto, para pegarla en las notas del teléfono */
+function notaTexto(){
+  const L = ['CASH FLOW', '', 'ACTIVOS - ' + notaFecha()], may = s => s.toLocaleUpperCase('es');
+  const res = v => (v < 0 ? '-' : '') + numero(Math.abs(v));
+  for (const p of notaPartes()){
+    L.push(may(p.t));
+    for (const f of p.filas){
+      if (f.aire) L.push('');
+      if (f.nw){ L.push('NETWORTH:'); if (nw()) L.push(nw()); continue; }
+      const cuerpo = f.e.length > 1 ? notaSuma(f.e, '-') + ' = ' + res(f.r) : res(f.r);
+      if (!f.n) L.push(cuerpo); else if (f.abajo) L.push(may(f.n) + ':', cuerpo); else L.push(may(f.n) + ': ' + cuerpo);
+    }
+    L.push('');
+  }
+  return L.join('\n').trim() + '\n';
+}
+function abrirNw(){
+  if (!refAjustes || !datos.firme.a){ toast('Aún está abriendo. Inténtalo en un momento.'); return; }
+  const c = $('nw-txt'); c.value = nw(); $('nw-error').hidden = true; $('velo-nw').hidden = false;
+  setTimeout(() => { try { c.focus(); c.setSelectionRange(0, c.value.length); } catch (e) {} }, 60);
+}
+function cerrarNw(){ $('velo-nw').hidden = true; }
+async function guardarNw(){
+  const t = $('nw-txt').value, v = /\d/.test(t) ? numero(leeMonto(t)) : '';
+  if (v === nw()){ cerrarNw(); return; }
+  if (await guardarAjustes({ nw: v }, true)){ cerrarNw(); pintar(); }
+  else { $('nw-error').textContent = 'No se pudo guardar. Inténtalo de nuevo.'; $('nw-error').hidden = false; }
+}
+
 /* ════════ Acciones ════════ */
 const ACC = {
   tab: el => { const t = el.dataset.tab; if (t === ui.tab) $('main').scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); else irA(t); },
   hv: el => { const v = el.dataset.v; if (!HV.includes(v) || v === ui.hv) return; ui.hv = v; try { localStorage.setItem('cf-hv', v); } catch (e) {} pintar(); },
+  hh: el => { const v = el.dataset.v; if (!HH.includes(v) || v === ui.hh) return; ui.hh = v; try { localStorage.setItem('cf-hh', v); } catch (e) {} pintar(); $('main').scrollTop = 0; },
+  'nota-copiar': async () => {
+    try { await navigator.clipboard.writeText(notaTexto()); toast('Nota copiada. Pégala en las notas de tu teléfono.'); }
+    catch (e){ toast('Este dispositivo no dejó copiar.'); }
+  },
+  'nw-abrir': () => abrirNw(),
+  'nw-cerrar': () => cerrarNw(),
   reintentar: () => conectar(),
   editar: el => abrirEd(el.dataset.c),
   abono: el => abrirEd(el.dataset.c, null, true),
@@ -2324,6 +2475,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'velo-aj'){ $('velo-aj').hidden = true; return; }
   if (e.target.id === 'velo-cm'){ if (!cm || !cm.ocupado) cerrarCm(); return; }
   if (e.target.id === 'velo-mm'){ if (!mm || !mm.ocupado) cerrarMm(); return; }
+  if (e.target.id === 'velo-nw'){ cerrarNw(); return; }
   const k = e.target.closest('#teclas [data-k]'); if (k){ tecla(k.dataset.k); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = ACC[el.dataset.act]; if (f) f(el, e);
@@ -2344,7 +2496,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape'){
-    if (!$('velo-mm').hidden){ if (!mm || !mm.ocupado) cerrarMm(); }
+    if (!$('velo-nw').hidden) cerrarNw();
+    else if (!$('velo-mm').hidden){ if (!mm || !mm.ocupado) cerrarMm(); }
     else if (!$('velo-cm').hidden){ if (!cm || !cm.ocupado) cerrarCm(); }
     else if (!$('velo-cta').hidden) cerrarCta(); else if (!$('velo-aj').hidden) $('velo-aj').hidden = true; else if (ed) cerrarEd(true);
     return;
@@ -2369,6 +2522,7 @@ $('dlg-cta').addEventListener('submit', e => { e.preventDefault(); guardarCta();
 $('ia').addEventListener('submit', e => { e.preventDefault(); preguntarIA(); });
 $('dlg-cm').addEventListener('submit', e => { e.preventDefault(); guardarCm(false); });
 $('dlg-mm').addEventListener('submit', e => { e.preventDefault(); guardarMm(); });
+$('dlg-nw').addEventListener('submit', e => { e.preventDefault(); guardarNw(); });
 $('mm-lista').addEventListener('input', e => { const k = e.target.dataset.k; if (mm && k in mm.f){ mm.f[k] = e.target.value; pintarMm(false); } });
 $('mm-lista').addEventListener('change', e => { const k = e.target.dataset.k; if (mm && k in mm.f){ mm.f[k] = /\d/.test(mm.f[k]) ? numero(leeMonto(mm.f[k])) : ''; e.target.value = mm.f[k]; } });
 $('mm-lista').addEventListener('focusin', e => {   // al entrar a un campo queda todo marcado: escribir lo reemplaza
@@ -2408,6 +2562,7 @@ function arrancar(previo){
   const p = previo && typeof previo === 'object' ? previo : {};
   if (tabDe(p.tab)) ui.tab = tabDe(p.tab);
   if (HV.includes(p.hv)) ui.hv = p.hv; else try { const v = localStorage.getItem('cf-hv'); if (HV.includes(v)) ui.hv = v; } catch (err) {}
+  try { const v = localStorage.getItem('cf-hh'); if (HH.includes(v)) ui.hh = v; } catch (err) {}
   if (typeof p.ab === 'string') ui.ab = p.ab.slice(0,64);
   if (typeof p.pl === 'string') ui.pl = p.pl.slice(0,64);
   if (typeof p.hy === 'string' && /^\d{4}$/.test(p.hy)) ui.hy = p.hy;
